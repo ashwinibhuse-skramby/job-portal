@@ -1,6 +1,3 @@
-// backend/models/Poster.js
-import mongoose from "mongoose";
-
 const PosterSchema = new mongoose.Schema(
   {
     type: {
@@ -9,19 +6,20 @@ const PosterSchema = new mongoose.Schema(
       required: true
     },
 
-    // for image posters
-    image: { type: String },
+    image: String,
+    template: String,
 
-    // for template posters
-    template: { type: String },
-    title: { type: String },
-    subtitle: { type: String },
-    description: { type: String },
-    date: { type: String },
-    ctaText: { type: String },
-    ctaLink: { type: String }
+    title: String,
+    subtitle: String,
+    description: String,
+    date: String,
+    ctaText: String,
+    ctaLink: String,
+
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User"
+    }
   },
   { timestamps: true }
 );
-
-export default mongoose.model("Poster", PosterSchema);

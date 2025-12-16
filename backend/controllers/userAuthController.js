@@ -35,9 +35,9 @@ export const loginUser = async (req, res) => {
     const user = await User.findOne({ email });
     if (!user) return res.status(400).json({ msg: "Invalid credentials" });
 
-    if (user.role !== "user") {
-        return res.status(403).json({ msg: "Access denied: Admins cannot log in here." });
-    }
+    // if (user.role !== "user") {
+    //     return res.status(403).json({ msg: "Access denied: Admins cannot log in here." });
+    // }
 
     const valid = await bcrypt.compare(password, user.password);
     if (!valid) return res.status(400).json({ msg: "Invalid credentials" });

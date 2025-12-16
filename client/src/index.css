@@ -54,3 +54,13 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+@media print {
+  body {
+    overflow: visible !important;
+  }
+
+  .resume-page {
+    box-shadow: none !important;
+    transform: none !important;
+  }
+}

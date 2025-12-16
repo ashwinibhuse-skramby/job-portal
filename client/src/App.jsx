@@ -16,6 +16,9 @@ import About from "./pages/About";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 
+
+import UpgradePremium from "./pages/resume/UpgradePremium";
+
 // Admin Pages
 import AdminLogin from "./pages/admin/AdminLogin";
 import AdminLayout from "./pages/admin/AdminLayout";
@@ -30,7 +33,7 @@ import AdminVideos from "./pages/admin/AdminVideos";
 import AdminPoster from "./pages/admin/AdminPoster";
 
 // Route Guards
-import PrivateRoute from "./components/PrivateRoute";        // Admin
+import PrivateRoute from "./components/PrivateRoute"; // Admin
 import UserPrivateRoute from "./components/UserPrivateRoute"; // User resume builder
 
 // Extra Pages
@@ -39,90 +42,95 @@ import PlacementEligibility from "./pages/PlacementEligibility";
 import AgeCalculator from "./pages/AgeCalculator";
 import Guidance from "./pages/Guidance";
 
-// NEW — Global Auth Provider
+// Global Auth Provider
 import { AuthProvider } from "./context/AuthContext";
 
 export default function App() {
-  return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
+    return (
+        <AuthProvider>
+            <BrowserRouter>
+                <Routes>
 
-          {/* ---------- USER AREA ---------- */}
-          <Route element={<MainLayout />}>
+                    {/* ---------- USER AREA ---------- */}
+                    <Route element={<MainLayout />}>
 
-            <Route path="/" element={<Home />} />
+                        <Route path="/" element={<Home />} />
 
-            {/* Jobs */}
-            <Route path="/jobs" element={<Jobs />} />
-            <Route path="/jobs/:id" element={<JobDetails />} />
+                        {/* Jobs */}
+                        <Route path="/jobs" element={<Jobs />} />
+                        <Route path="/jobs/:id" element={<JobDetails />} />
 
-            {/* Resume Landing + Browse */}
-            <Route path="/resume" element={<ResumeLanding />} />
-            <Route path="/resume/templates" element={<ResumeHome />} />
+                        {/* Resume Landing + Browse */}
+                        <Route path="/resume" element={<ResumeLanding />} />
+                        <Route path="/resume/templates" element={<ResumeHome />} />
 
-            {/* Resume Builder (Protected) */}
-            <Route
-              path="/resume/build/:templateId"
-              element={
-                <UserPrivateRoute>
-                  <ResumeForm />
-                </UserPrivateRoute>
-              }
-            />
+                        {/* Resume Builder (Protected) */}
+                        <Route
+                            path="/resume/build/:templateId"
+                            element={
+                                <UserPrivateRoute>
+                                    <ResumeForm />
+                                </UserPrivateRoute>
+                            }
+                        />
 
-            <Route
-              path="/resume/preview"
-              element={
-                <UserPrivateRoute>
-                  <ResumePreview />
-                </UserPrivateRoute>
-              }
-            />
+                        {/* Resume Preview/Download (Protected) */}
+                        <Route
+                            path="/resume/preview/:templateId"
+                            element={
+                                <UserPrivateRoute>
+                                    <ResumePreview />
+                                </UserPrivateRoute>
+                            }
+                        />
 
-            {/* Misc */}
-            <Route path="/placements" element={<Placements />} />
-            <Route path="/placements/eligibility" element={<PlacementEligibility />} />
-            <Route path="/age-calculator" element={<AgeCalculator />} />
-            <Route path="/guidance" element={<Guidance />} />
+                        {/* ⭐ NEW ROUTE FOR PREMIUM UPGRADE/PRICING ⭐ */}
+                        <Route path="/upgrade-premium" element={<UpgradePremium />} />
+                     
 
-            {/* Help Centers */}
-            <Route path="/help-centers" element={<HelpCenters />} />
-            <Route path="/about" element={<About />} />
+                        {/* Misc */}
+                        <Route path="/placements" element={<Placements />} />
+                        <Route path="/placements/eligibility" element={<PlacementEligibility />} />
+                        <Route path="/age-calculator" element={<AgeCalculator />} />
+                        <Route path="/guidance" element={<Guidance />} />
 
-            {/* Authentication */}
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
+                        {/* Help Centers */}
+                        <Route path="/help-centers" element={<HelpCenters />} />
+                        <Route path="/about" element={<About />} />
 
-          </Route>
+                        {/* Authentication */}
+                        <Route path="/login" element={<Login />} />
+                        <Route path="/register" element={<Register />} />
 
-          {/* ---------- ADMIN AREA ---------- */}
-          <Route path="/admin/login" element={<AdminLogin />} />
+                    </Route>
 
-          <Route
-            path="/admin"
-            element={
-              <PrivateRoute>
-                <AdminLayout />
-              </PrivateRoute>
-            }
-          >
-            <Route path="dashboard" element={<AdminDashboard />} />
-            <Route path="settings" element={<AdminSettings />} />
-            <Route path="jobs" element={<AdminJobs />} />
-            <Route path="add-job" element={<AdminAddJob />} />
-            <Route path="edit-job/:id" element={<AdminEditJob />} />
-            <Route path="notifications" element={<AdminNotifications />} />
-            <Route path="videos" element={<AdminVideos />} />
-            <Route path="poster" element={<AdminPoster />} />
-            <Route path="centers" element={<AdminCenters />} />
+                    {/* ---------- ADMIN AREA ---------- */}
+                    <Route path="/admin/login" element={<AdminLogin />} />
 
-            {/* default admin page */}
-            <Route index element={<AdminDashboard />} />
-          </Route>
+                    <Route
+                        path="/admin"
+                        element={
+                            <PrivateRoute>
+                                <AdminLayout />
+                            </PrivateRoute>
+                        }
+                    >
+                        <Route path="dashboard" element={<AdminDashboard />} />
+                        <Route path="settings" element={<AdminSettings />} />
+                        <Route path="jobs" element={<AdminJobs />} />
+                        <Route path="add-job" element={<AdminAddJob />} />
+                        <Route path="edit-job/:id" element={<AdminEditJob />} />
+                        <Route path="notifications" element={<AdminNotifications />} />
+                        <Route path="videos" element={<AdminVideos />} />
+                        <Route path="poster" element={<AdminPoster />} />
+                        <Route path="centers" element={<AdminCenters />} />
 
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
-  );
+                        {/* default admin page */}
+                        <Route index element={<AdminDashboard />} />
+                    </Route>
+
+                </Routes>
+            </BrowserRouter>
+        </AuthProvider>
+    );
 }

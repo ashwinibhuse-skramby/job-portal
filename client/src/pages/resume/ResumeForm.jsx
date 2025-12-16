@@ -1,16 +1,58 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import templates from "../../data/resumeTemplates.json";
+import templates from "../../data/resumeTemplates.json"; 
 
 import {
-  User,
-  BookOpen,
-  Briefcase,
-  Star,
-  FolderKanban
+  User, BookOpen, Briefcase, Star, FolderKanban, Award
 } from "lucide-react";
 
 import ResumeSidebar from "../../components/ResumeSidebar";
+import TemplateRenderer from "../../components/TemplateRenderer"; 
+
+// Form Component Imports (Ensure these files exist in the same directory)
+import PersonalForm from "./PersonalForm";
+import SummaryForm from "./SummaryForm"; 
+import EducationForm from "./EducationForm";
+import ExperienceForm from "./ExperienceForm";
+import SkillsForm from "./SkillsForm";
+import ProjectsForm from "./ProjectsForm";
+import CertificationsForm from "./CertificationsForm";
+
+
+// Default/Initial Data Structure (DUMMY DATA REMOVED)
+const initialFormData = {
+    personal: { 
+      fullName: "", 
+      email: "", 
+      phone: "", 
+      address: "",
+      // 🛠️ NEW: Social/Professional Links
+      linkedin: "", 
+      github: "", 
+      portfolio: "", 
+    },
+    
+    summary: "", // Dummy Data Removed
+    
+    // 🛠️ Blank Array for Education
+    education: [{ degree: "", year: "", institute: "" }], 
+    
+    // 🛠️ Blank Array for Experience (with empty achievements array)
+    experience: [{ 
+      company: "", 
+      role: "", 
+      duration: "",
+      achievements: [""]
+    }],
+    
+    skills: "", // Dummy Data Removed
+    
+    // 🛠️ Blank Array for Projects
+    projects: [{ title: "", description: "" }], 
+    
+    // 🛠️ Blank Array for Certifications
+    certifications: [{ name: "", issuer: "", year: "" }] 
+};
 
 export default function ResumeForm() {
   const { templateId } = useParams();
@@ -18,30 +60,37 @@ export default function ResumeForm() {
 
   const steps = [
     { label: "Personal Info", icon: <User size={18} /> },
-    { label: "Education", icon: <BookOpen size={18} /> },
+    { label: "Summary", icon: <Briefcase size={18} /> },
+    { label: "Education", icon: <BookOpen size={18} /> }, 
     { label: "Experience", icon: <Briefcase size={18} /> },
     { label: "Skills", icon: <Star size={18} /> },
-    { label: "Projects", icon: <FolderKanban size={18} /> }
+    { label: "Projects", icon: <FolderKanban size={18} /> },
+    { label: "Certifications", icon: <Award size={18} /> }
   ];
 
-  const selectedTemplate = templates.find((t) => t.id === templateId);
+  const selectedTemplate = templates.find((t) => t.id === templateId); 
 
   const [step, setStep] = useState(1);
   const [collapsed, setCollapsed] = useState(false);
 
-  const [formData, setFormData] = useState({
-    personal: { fullName: "", email: "", phone: "", address: "" },
-    education: [{ degree: "", year: "", institute: "" }],
-    experience: [{ company: "", role: "", duration: "" }],
-    skills: "",
-    projects: [{ title: "", description: "" }]
-  });
+  // Initialize form data with EMPTY structure
+  const [formData, setFormData] = useState(initialFormData);
 
   const handleChange = (section, field, value, index = 0) => {
     const updated = { ...formData };
-    if (Array.isArray(updated[section])) {
+    
+    // Handle simple fields (like summary, skills)
+    if (section === 'summary' || section === 'skills') {
+         updated[section] = value;
+    } else if (Array.isArray(updated[section])) {
+      // Handle array sections (Education, Experience, Projects, Certifications)
+      // Ensure the array index exists before setting the field
+      if (!updated[section][index]) {
+        updated[section].push({});
+      }
       updated[section][index][field] = value;
     } else {
+      // Handle object sections (Personal)
       updated[section][field] = value;
     }
     setFormData(updated);
@@ -49,12 +98,68 @@ export default function ResumeForm() {
 
   const nextStep = () => setStep(step + 1);
   const prevStep = () => setStep(step - 1);
-  const goToPreview = () => navigate("/resume/preview", { state: formData });
+  
+  const goToDownloadPage = () => navigate(`/resume/preview/${templateId}`, { state: { formData: formData } });
+
+  // Render Form Component Based on Step
+  const renderStep = () => {
+    switch (step) {
+      case 1:
+        return <PersonalForm data={formData.personal} handleChange={handleChange} />;
+        
+      case 2:
+        return <SummaryForm summary={formData.summary} handleChange={handleChange} />;
+        
+      case 3:
+        return (
+          <EducationForm 
+            educationList={formData.education} 
+            handleChange={handleChange} 
+            setFormData={setFormData} 
+            formData={formData} 
+          />
+        );
+      case 4:
+        return (
+          <ExperienceForm 
+            experienceList={formData.experience} 
+            handleChange={handleChange} 
+            setFormData={setFormData} 
+            formData={formData} 
+          />
+        );
+      case 5:
+        return <SkillsForm skills={formData.skills} handleChange={handleChange} />;
+      
+      case 6:
+        return (
+          <ProjectsForm 
+            projectsList={formData.projects} 
+            handleChange={handleChange} 
+            setFormData={setFormData} 
+            formData={formData} 
+          />
+        );
+
+      case 7:
+        return (
+            <CertificationsForm
+                certificationsList={formData.certifications} 
+                setFormData={setFormData}
+                formData={formData}
+                handleChange={handleChange}
+            />
+        );
+
+      default:
+        return null;
+    }
+  };
 
   return (
-    <div className="flex min-h-screen w-full">
+    <div className="flex min-h-screen w-full bg-gray-50">
 
-      {/* SIDEBAR */}
+      {/* 1. SIDEBAR */}
       <ResumeSidebar
         steps={steps}
         step={step}
@@ -63,251 +168,61 @@ export default function ResumeForm() {
         setStep={setStep}
       />
 
-      {/* MAIN PAGE */}
-      <div className="flex-1 p-6 md:p-10">
+      {/* 2. MAIN CONTENT AREA (FORM + LIVE PREVIEW) */}
+      <div className="flex-1 flex transition-all"> 
 
-        {/* Template Header */}
-        <div className="flex flex-col items-center mb-6">
-          <h2 className="text-xl font-semibold">{selectedTemplate?.name}</h2>
-          <img
-            src={selectedTemplate?.thumbnail}
-            alt="template preview"
-            className="w-40 rounded shadow mt-3"
-          />
-        </div>
+        {/* LEFT SECTION: FORM INPUT */}
+        <div className="w-full lg:w-3/5 p-6 md:p-10">
 
-        {/* Progress Bar */}
-        <div className="flex items-center justify-between mb-6">
-          {steps.map((item, index) => (
-            <div key={index} className="flex-1 text-center">
-              <div
-                className={`h-2 rounded-full ${
-                  step >= index + 1 ? "bg-blue-600" : "bg-gray-300"
-                }`}
-              ></div>
-              <p className="text-xs mt-1">{item.label}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* =====================  STEP FORMS ===================== */}
-
-        {/* PERSONAL INFO */}
-        {step === 1 && (
-          <div className="space-y-4">
-            <input
-              className="border p-2 rounded w-full"
-              placeholder="Full Name"
-              onChange={(e) =>
-                handleChange("personal", "fullName", e.target.value)
-              }
-            />
-            <input
-              className="border p-2 rounded w-full"
-              placeholder="Email"
-              onChange={(e) =>
-                handleChange("personal", "email", e.target.value)
-              }
-            />
-            <input
-              className="border p-2 rounded w-full"
-              placeholder="Phone Number"
-              onChange={(e) =>
-                handleChange("personal", "phone", e.target.value)
-              }
-            />
-            <textarea
-              className="border p-2 rounded w-full"
-              placeholder="Address"
-              onChange={(e) =>
-                handleChange("personal", "address", e.target.value)
-              }
-            />
+          {/* Template Header */}
+          <div className="flex flex-col items-center mb-6">
+            <h2 className="text-2xl font-bold text-gray-800">{selectedTemplate?.name}</h2>
+            <p className="text-gray-500">Fill in the details below</p>
           </div>
-        )}
 
-        {/* EDUCATION */}
-        {step === 2 && (
-          <div className="space-y-4">
-            {formData.education.map((edu, index) => (
-              <div key={index} className="space-y-2 border p-3 rounded">
-                <input
-                  className="border p-2 rounded w-full"
-                  placeholder="Degree"
-                  onChange={(e) =>
-                    handleChange("education", "degree", e.target.value, index)
-                  }
-                />
-                <input
-                  className="border p-2 rounded w-full"
-                  placeholder="Passing Year"
-                  onChange={(e) =>
-                    handleChange("education", "year", e.target.value, index)
-                  }
-                />
-                <input
-                  className="border p-2 rounded w-full"
-                  placeholder="Institute"
-                  onChange={(e) =>
-                    handleChange(
-                      "education",
-                      "institute",
-                      e.target.value,
-                      index
-                    )
-                  }
-                />
-              </div>
-            ))}
-
-            <button
-              className="bg-green-500 text-white px-3 py-1 rounded"
-              onClick={() =>
-                setFormData({
-                  ...formData,
-                  education: [
-                    ...formData.education,
-                    { degree: "", year: "", institute: "" }
-                  ]
-                })
-              }
-            >
-              + Add More Education
-            </button>
+          {/* =====================  STEP FORMS CONTAINER ===================== */}
+          <div className="bg-white p-6 rounded-xl shadow-sm border mx-auto lg:mx-0 min-h-[400px]">
+              {renderStep()}
           </div>
-        )}
 
-        {/* EXPERIENCE */}
-        {step === 3 && (
-          <div className="space-y-4">
-            {formData.experience.map((exp, index) => (
-              <div key={index} className="space-y-2 border p-3 rounded">
-                <input
-                  className="border p-2 rounded w-full"
-                  placeholder="Company"
-                  onChange={(e) =>
-                    handleChange("experience", "company", e.target.value, index)
-                  }
-                />
-                <input
-                  className="border p-2 rounded w-full"
-                  placeholder="Role"
-                  onChange={(e) =>
-                    handleChange("experience", "role", e.target.value, index)
-                  }
-                />
-                <input
-                  className="border p-2 rounded w-full"
-                  placeholder="Duration (e.g., 2022–2024)"
-                  onChange={(e) =>
-                    handleChange(
-                      "experience",
-                      "duration",
-                      e.target.value,
-                      index
-                    )
-                  }
-                />
-              </div>
-            ))}
-
+          {/* Navigation Buttons */}
+          <div className="flex justify-between py-6 max-w-3xl mx-auto lg:mx-0">
             <button
-              className="bg-green-500 text-white px-3 py-1 rounded"
-              onClick={() =>
-                setFormData({
-                  ...formData,
-                  experience: [
-                    ...formData.experience,
-                    { company: "", role: "", duration: "" }
-                  ]
-                })
-              }
-            >
-              + Add More Experience
-            </button>
-          </div>
-        )}
-
-        {/* SKILLS */}
-        {step === 4 && (
-          <textarea
-            className="border p-2 rounded w-full"
-            placeholder="Enter skills (comma separated)"
-            onChange={(e) => handleChange("skills", "", e.target.value)}
-          />
-        )}
-
-        {/* PROJECTS */}
-        {step === 5 && (
-          <div className="space-y-4">
-            {formData.projects.map((proj, index) => (
-              <div key={index} className="space-y-2 border p-3 rounded">
-                <input
-                  className="border p-2 rounded w-full"
-                  placeholder="Project Title"
-                  onChange={(e) =>
-                    handleChange("projects", "title", e.target.value, index)
-                  }
-                />
-                <textarea
-                  className="border p-2 rounded w-full"
-                  placeholder="Project Description"
-                  onChange={(e) =>
-                    handleChange(
-                      "projects",
-                      "description",
-                      e.target.value,
-                      index
-                    )
-                  }
-                />
-              </div>
-            ))}
-
-            <button
-              className="bg-green-500 text-white px-3 py-1 rounded"
-              onClick={() =>
-                setFormData({
-                  ...formData,
-                  projects: [
-                    ...formData.projects,
-                    { title: "", description: "" }
-                  ]
-                })
-              }
-            >
-              + Add More Projects
-            </button>
-          </div>
-        )}
-
-        {/* Navigation */}
-        <div className="flex justify-between py-10">
-          {step > 1 && (
-            <button
-              className="px-4 py-2 bg-gray-300 rounded"
+              className={`px-6 py-2 rounded font-medium ${step > 1 ? 'bg-gray-200 hover:bg-gray-300 text-gray-700' : 'invisible'}`}
               onClick={prevStep}
             >
               Back
             </button>
-          )}
 
-          {step < 5 ? (
-            <button
-              className="px-4 py-2 bg-blue-600 text-white rounded"
-              onClick={nextStep}
-            >
-              Next
-            </button>
-          ) : (
-            <button
-              className="px-4 py-2 bg-green-600 text-white rounded"
-              onClick={goToPreview}
-            >
-              Preview Resume
-            </button>
-          )}
+            {step < 7 ? (
+              <button
+                className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium shadow-md transition"
+                onClick={nextStep}
+              >
+                Next Step
+              </button>
+            ) : (
+              <button
+                className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded font-medium shadow-md transition"
+                onClick={goToDownloadPage} 
+              >
+                Preview & Download
+              </button>
+            )}
+          </div>
         </div>
+
+        {/* RIGHT SECTION: LIVE PREVIEW */}
+        <div className="hidden lg:block lg:w-2/5 p-6 md:p-10 border-l bg-gray-100 sticky top-0 h-screen overflow-y-auto">
+            <h3 className="text-xl font-bold mb-4 text-center text-gray-700">Live Preview</h3>
+            <div className="w-full scale-[0.55] origin-top-left shadow-2xl bg-white border border-gray-300 transform">
+                <TemplateRenderer data={formData} templateId={templateId} /> 
+            </div>
+            <p className="text-center text-xs mt-10 text-gray-500">
+                (The Preview is scaled down to fit. Click "Preview & Download" for full size.)
+            </p>
+        </div>
+        
       </div>
     </div>
   );
